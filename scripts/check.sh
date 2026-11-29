@@ -95,11 +95,41 @@ for name in names:
         missing.append(str(conf))
 if missing:
     raise SystemExit("Faltan configuraciones de Calamares: " + ", ".join(missing))
+
+# Cada instancia (netinstall@…, shellprocess@…) tiene que declarar su .conf.
+# Sin "config:" Calamares no carga el archivo y la lista de escritorios sale vacía.
+inst_block = re.search(r"^instances:\n(.*?)\nsequence:", text, re.S | re.M)
+if not inst_block:
+    raise SystemExit("settings.conf no tiene el bloque instances.")
+entries = re.split(r"\n\s*- id:", "\n" + inst_block.group(1))
+for raw in entries:
+    raw = raw.strip()
+    if not raw:
+        continue
+    lines = raw.splitlines()
+    inst_id = lines[0].strip()
+    body = "\n".join(lines[1:])
+    conf_m = re.search(r"^\s*config:\s*(\S+)\s*$", body, re.M)
+    if not conf_m:
+        raise SystemExit(f"La instancia {inst_id} no tiene config: en settings.conf.")
+    conf_path = root / "modules" / conf_m.group(1)
+    if not conf_path.is_file():
+        raise SystemExit(f"No existe {conf_path} (instancia {inst_id}).")
+
+for conf in (root / "modules").glob("shellprocess_*.conf"):
+    data = conf.read_text()
+    if "{{user}}" in data or re.search(r"^\s*args:\s*$", data, re.M):
+        raise SystemExit(
+            f"{conf} debe pasar el usuario como ${{USER}} en la orden, no con {{{{user}}}} ni args:."
+        )
 PY
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
 test -f branding/pins/calamares-git.commit
 test -f branding/pins/ckbcomp.commit
+test -f branding/pins/shelly-bin.commit
+grep -q 'try_aur shelly-bin' scripts/build-iso.sh
+grep -qx 'shelly-bin' archiso/packages.x86_64
 grep -q 'CC BY-SA 4.0' LICENSE-ARTWORK
 grep -q 'CC BY-SA 4.0' THIRD-PARTY.md
 python3 -c 'import json; json.load(open("branding/pekarchos-branding/root/usr/share/pekarchos/archinstall.json"))'
@@ -137,6 +167,7 @@ scripts=(
 	branding/pekarchos-branding/root/usr/lib/pekarchos/calamares-limpiar.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/gpu-390-hook.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/instalar-firmware.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/post-install.sh
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-calamares
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install-archinstall

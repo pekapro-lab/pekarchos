@@ -2,6 +2,10 @@
 componentName: pekarchos
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
+windowExpanding: normal
+windowPlacement: free
+sidebar: widget
+navigation: widget
 strings:
   productName: PekarchOS
   shortProductName: PekarchOS
@@ -22,7 +26,7 @@ images:
 slideshow: show.qml
 slideshowAPI: 2
 style:
-  sidebarBackground: "#070712"
-  sidebarText: "#e2f4ff"
-  sidebarTextSelect: "#ff2bd6"
-  sidebarTextHighlight: "#00f0ff"
+  SidebarBackground: "#070712"
+  SidebarText: "#e2f4ff"
+  SidebarTextCurrent: "#ffffff"
+  SidebarBackgroundCurrent: "#ff2bd6"

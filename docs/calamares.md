@@ -67,10 +67,9 @@ Ejecuta:
 Ejecuta:
 - `gpu-390-hook.sh` — Gancho para NVIDIA 390 (actualmente desactivado)
 - `instalar-firmware.sh` — Instala firmware necesario
-- `post-install.sh` — Aplica el tema neon de Pacsea, activa servicios y refuerza locale/teclado
+- `post-install.sh` — Activa servicios, el cortafuegos y refuerza locale/teclado
 
 ## Notas
 
 - Los módulos `netinstall` permiten seleccionar escritorios extra y drivers gráficos durante la instalación.
-- El usuario creado recibe automáticamente el tema de Pacsea gracias a `post-install.sh`.
 - La mayoría de los scripts viven en `/usr/lib/pekarchos/`.
