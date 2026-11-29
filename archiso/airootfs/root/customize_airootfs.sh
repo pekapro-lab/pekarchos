@@ -88,17 +88,25 @@ ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.targe
 ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
 
 echo "==> Sesión de SDDM"
-session_file=$(find /usr/share/wayland-sessions -name 'plasma*.desktop' | head -n 1 || true)
-if [[ -z "${session_file}" ]]; then
+session=""
+if [[ -f /usr/share/wayland-sessions/plasma.desktop ]]; then
+	session=plasma
+else
+	session_file=$(find /usr/share/wayland-sessions -name 'plasma*.desktop' | sort | head -n 1 || true)
+	if [[ -n "${session_file}" ]]; then
+		session=$(basename "${session_file}" .desktop)
+	fi
+fi
+if [[ -z "${session}" ]]; then
 	echo "No hay sesión Wayland de Plasma" >&2
 	ls -la /usr/share/wayland-sessions /usr/share/xsessions >&2 || true
 	exit 1
 fi
-session=$(basename "${session_file}" .desktop)
 cat >/etc/sddm.conf.d/10-autologin.conf <<EOF
 [Autologin]
 User=live
 Session=${session}
+Relogin=false
 
 [General]
 HaltCommand=/usr/bin/systemctl poweroff
@@ -134,6 +142,16 @@ fi
 if [[ -x /usr/lib/pekarchos/poner-avatar.sh ]]; then
 	/usr/lib/pekarchos/poner-avatar.sh live
 fi
+
+# En el live no pedimos el monedero de KDE: si el autologin falla,
+# una sola contraseña (live) tiene que bastar para entrar.
+install -d -m 0755 -o live -g live /home/live/.config
+cat >/home/live/.config/kwalletrc <<'WALLET'
+[Wallet]
+Enabled=false
+First Use=false
+WALLET
+chown live:live /home/live/.config/kwalletrc
 
 if command -v flatpak >/dev/null 2>&1; then
 	flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \

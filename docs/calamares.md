@@ -22,7 +22,7 @@ Orden real de los pasos de instalación (dentro del chroot cuando corresponde):
 | Orden | Módulo                  | Descripción |
 |-------|-------------------------|-------------|
 | 1     | partition               | Aplica el particionado elegido |
-| 2     | mount                   | Monta las particiones |
+| 2     | mount                   | Monta las particiones, /proc, /sys y /dev |
 | 3     | unpackfs                | Copia el sistema base desde el live |
 | 4     | machineid               | Genera `/etc/machine-id` |
 | 5     | fstab                   | Genera `/etc/fstab` |
@@ -30,19 +30,20 @@ Orden real de los pasos de instalación (dentro del chroot cuando corresponde):
 | 7     | keyboard                | Configura teclado |
 | 8     | localecfg               | Aplica configuración de locale |
 | 9     | **shellprocess@limpiar**| Ejecuta `calamares-limpiar.sh` |
-| 10    | initcpiocfg             | Configura mkinitcpio |
-| 11    | initcpio                | Genera la imagen initramfs |
-| 12    | users                   | Crea el usuario y grupos |
-| 13    | **shellprocess@cuenta** | Ejecuta `poner-avatar.sh` + `colocar-lanzadores.sh` |
-| 14    | displaymanager          | Configura SDDM |
-| 15    | networkcfg              | Configura red |
-| 16    | hwclock                 | Configura reloj de hardware |
-| 17    | services-systemd        | Activa servicios |
-| 18    | packages                | Instala paquetes seleccionados en netinstall |
-| 19    | grubcfg                 | Genera configuración de GRUB |
-| 20    | bootloader              | Instala el cargador de arranque |
-| 21    | **shellprocess@cierre** | Ejecuta scripts de cierre |
-| 22    | umount                  | Desmonta las particiones |
+| 10    | **shellprocess@nucleo** | Copia vmlinuz y el microcódigo a `/boot` (sin chroot) |
+| 11    | initcpiocfg             | Configura mkinitcpio |
+| 12    | initcpio                | Genera la imagen initramfs |
+| 13    | users                   | Crea el usuario y grupos |
+| 14    | **shellprocess@cuenta** | Ejecuta `poner-avatar.sh` + `colocar-lanzadores.sh` |
+| 15    | displaymanager          | Configura SDDM |
+| 16    | networkcfg              | Configura red |
+| 17    | hwclock                 | Configura reloj de hardware |
+| 18    | services-systemd        | Activa servicios |
+| 19    | packages                | Instala paquetes seleccionados en netinstall |
+| 20    | grubcfg                 | Genera configuración de GRUB |
+| 21    | bootloader              | Instala el cargador de arranque |
+| 22    | **shellprocess@cierre** | Ejecuta scripts de cierre |
+| 23    | umount                  | Desmonta las particiones |
 
 ### 3. Fase final (show)
 
@@ -57,6 +58,12 @@ Ejecuta `calamares-limpiar.sh`:
 - Elimina paquetes exclusivos del live
 - Engancha Plymouth
 - Inicializa las claves de pacman
+
+### shellprocess@nucleo
+Ejecuta `restaurar-nucleo.sh` en el sistema en vivo (`dontChroot: true`), no dentro del chroot:
+- Copia `vmlinuz` desde `/usr/lib/modules` (o desde el medio en vivo) a `/boot/vmlinuz-linux`
+- Copia el microcódigo Intel/AMD si falta
+- archiso no deja el núcleo en el squashfs de `/boot`; el instalador de terminal ya hacía esta copia
 
 ### shellprocess@cuenta
 Ejecuta:

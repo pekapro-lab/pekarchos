@@ -79,7 +79,7 @@ Rectangle {
                 id: name
                 width: parent.width
                 height: 36
-                text: userModel.lastUser
+                text: userModel.lastUser || "live"
                 font.pixelSize: 16
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {

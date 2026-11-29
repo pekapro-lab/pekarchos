@@ -123,6 +123,40 @@ for conf in (root / "modules").glob("shellprocess_*.conf"):
             f"{conf} debe pasar el usuario como ${{USER}} en la orden, no con {{{{user}}}} ni args:."
         )
 PY
+python3 - <<'ENDUTF'
+from pathlib import Path
+root = Path("branding/pekarchos-branding/root")
+text_suffixes = {
+    ".conf", ".desktop", ".qml", ".sh", ".md", ".yml", ".yaml",
+    ".desc", ".txt", ".json", ".css", ".profile", ".colors",
+    ".colorscheme", ".install", ".jsonc",
+}
+skip_parts = {"__pycache__"}
+bad = []
+for path in (root / "etc/calamares").rglob("*"):
+    if not path.is_file() or path.suffix.lower() not in text_suffixes:
+        continue
+    if any(part in skip_parts for part in path.parts):
+        continue
+    data = path.read_bytes()
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        bad.append(f"{path}: {exc}")
+if bad:
+    raise SystemExit("Archivos de Calamares que no están en UTF-8:\n" + "\n".join(bad))
+
+mount = (root / "etc/calamares/modules/mount.conf").read_text(encoding="utf-8")
+if "extraMounts:" not in mount or "mountPoint: /proc" not in mount:
+    raise SystemExit("mount.conf tiene que montar /proc en el destino (extraMounts).")
+
+settings = (root / "etc/calamares/settings.conf").read_text(encoding="utf-8")
+exec_block = settings.split("exec:", 1)[-1].split("show:", 1)[0]
+if "shellprocess@nucleo" not in exec_block:
+    raise SystemExit("Falta shellprocess@nucleo en la secuencia exec.")
+if exec_block.find("shellprocess@nucleo") > exec_block.find("initcpio"):
+    raise SystemExit("shellprocess@nucleo tiene que ir antes de initcpio.")
+ENDUTF
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
 test -f branding/pins/calamares-git.commit
@@ -130,6 +164,8 @@ test -f branding/pins/ckbcomp.commit
 test -f branding/pins/shelly-bin.commit
 grep -q 'try_aur shelly-bin' scripts/build-iso.sh
 grep -qx 'shelly-bin' archiso/packages.x86_64
+grep -q '^User=live$' archiso/airootfs/etc/sddm.conf.d/10-autologin.conf
+grep -q '^Session=plasma$' archiso/airootfs/etc/sddm.conf.d/10-autologin.conf
 grep -q 'CC BY-SA 4.0' LICENSE-ARTWORK
 grep -q 'CC BY-SA 4.0' THIRD-PARTY.md
 python3 -c 'import json; json.load(open("branding/pekarchos-branding/root/usr/share/pekarchos/archinstall.json"))'
@@ -168,6 +204,7 @@ scripts=(
 	branding/pekarchos-branding/root/usr/lib/pekarchos/gpu-390-hook.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/instalar-firmware.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/post-install.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/restaurar-nucleo.sh
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-calamares
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install-archinstall
