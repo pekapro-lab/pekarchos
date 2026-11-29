@@ -12,3 +12,4 @@ ConfigFile=theme.conf
 Screenshot=preview.png
 Theme-Id=pekarchos
 Theme-API=2.0
+QtVersion=6
