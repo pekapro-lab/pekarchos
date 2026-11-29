@@ -164,6 +164,7 @@ aur_build_required ckbcomp "$(tr -d '[:space:]' < "${ROOT}/branding/pins/ckbcomp
 try_aur dxvk-bin "$(tr -d '[:space:]' < "${ROOT}/branding/pins/dxvk-bin.commit")"
 try_aur playonlinux "$(tr -d '[:space:]' < "${ROOT}/branding/pins/playonlinux.commit")"
 try_aur "foobillard++" "$(tr -d '[:space:]' < "${ROOT}/branding/pins/foobillard++.commit")"
+try_aur shelly-bin "$(tr -d '[:space:]' < "${ROOT}/branding/pins/shelly-bin.commit")"
 if [[ ${#AUR_DROPPED[@]} -gt 0 ]]; then
 	echo "Omitidos del AUR: ${AUR_DROPPED[*]}"
 fi

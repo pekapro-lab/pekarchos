@@ -6,21 +6,8 @@ set -euo pipefail
 USER_NAME="${1:-}"
 
 echo "==> Post-instalación PekarchOS"
-
-# --- Tema neon de Pacsea para el usuario principal ---
 if [[ -n "${USER_NAME}" ]]; then
-  USER_HOME=$(getent passwd "${USER_NAME}" | cut -d: -f6 || true)
-  if [[ -n "${USER_HOME}" && -d "${USER_HOME}" ]]; then
-    install -d -m 0755 -o "${USER_NAME}" -g "${USER_NAME}" \
-      "${USER_HOME}/.config/pacsea"
-
-    if [[ -f /usr/share/pekarch/pacsea/theme.conf ]]; then
-      install -m 0644 -o "${USER_NAME}" -g "${USER_NAME}" \
-        /usr/share/pekarch/pacsea/theme.conf \
-        "${USER_HOME}/.config/pacsea/theme.conf"
-      echo "    Tema Pacsea aplicado a ${USER_NAME}"
-    fi
-  fi
+  echo "    Usuario instalado: ${USER_NAME}"
 fi
 
 # --- Servicios básicos ---
