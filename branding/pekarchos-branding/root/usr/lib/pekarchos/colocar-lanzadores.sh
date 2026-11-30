@@ -61,6 +61,7 @@ copiar() {
 }
 
 copiar /usr/share/applications/pekarchos-welcome.desktop
+copiar /usr/share/applications/pekabillar3d.desktop
 if [[ "${en_vivo}" -eq 1 ]]; then
 	copiar /usr/share/applications/pekarchos-install.desktop
 	copiar /usr/share/applications/pekarchos-calamares.desktop

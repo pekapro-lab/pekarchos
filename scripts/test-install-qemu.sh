@@ -113,6 +113,8 @@ EOF
 	for extra in /src/branding/pekarchos-branding/root/usr/lib/pekarchos/*.sh; do
 		install -D -m755 "${extra}" "/usr/lib/pekarchos/$(basename "${extra}")"
 	done
+	install -d /usr/share/pekarchos
+	sed "s/@PEKARCHOS_VERSION@/$(tr -d '[:space:]' < /src/VERSION)/" 		/src/branding/pekarchos-branding/root/usr/share/pekarchos/os-release 		>/usr/share/pekarchos/os-release
 	cat >/usr/local/bin/pekarchos-probar <<EOF
 #!/bin/bash
 set -euo pipefail
@@ -332,6 +334,7 @@ try:
         ("printf 'WHO:%s\\n' \"$(id -un)\"\n".encode(), b"WHO:" + user.encode()),
         ("printf 'GROUPS:%s\\n' \"$(id -nG)\"\n".encode(), b"GROUPS:"),
         (b"id live >/dev/null 2>&1; printf 'LIVE:%s\\n' $?\n", b"LIVE:1"),
+        (b"grep -q '^ID=pekarchos' /etc/os-release; printf 'OS:%s\\n' $?\n", b"OS:0"),
         (b"grep -q es /etc/X11/xorg.conf.d/00-keyboard.conf; printf 'XKB:%s\\n' $?\n", b"XKB:0"),
         (b"grep -q XKB_DEFAULT_LAYOUT=es /etc/sddm.conf.d/20-pekarchos-keyboard.conf; printf 'SDDM:%s\\n' $?\n", b"SDDM:0"),
         (b"grep -q '^KEYMAP=es$' /etc/vconsole.conf; printf 'VC:%s\\n' $?\n", b"VC:0"),

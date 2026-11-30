@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/lib/os-release
+Target = usr/share/pekarchos/os-release
+
+[Action]
+Description = Restableciendo /etc/os-release de PekarchOS
+When = PostTransaction
+Exec = /usr/lib/pekarchos/aplicar-os-release.sh

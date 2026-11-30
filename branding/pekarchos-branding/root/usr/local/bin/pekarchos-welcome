@@ -28,6 +28,20 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+
+def is_live_session() -> bool:
+    """La ISO en vivo monta /run/archiso y trae el usuario live."""
+    if Path("/run/archiso").is_dir():
+        return True
+    try:
+        import pwd
+
+        pwd.getpwnam("live")
+    except KeyError:
+        return False
+    return True
+
+
 CONFIG = Path.home() / ".config" / "pekarchos" / "welcome.conf"
 INSTALLER = "/usr/local/bin/pekarchos-welcome-install"
 LOGO = "/usr/share/pekarchos/logo-full.png"
@@ -64,7 +78,7 @@ PACKS = [
     {
         "id": "games",
         "title": "Juegos",
-        "blurb": "Wine Staging, Lutris, PlayOnLinux, Steam, DXVK, Winetricks, GameMode y MangoHud. Vulkan de AMD/Intel en 64 y 32 bits ya forma parte del sistema. FooBillard++ solo está si compiló.",
+        "blurb": "Wine Staging, Lutris, PlayOnLinux, Steam, DXVK, Winetricks, GameMode y MangoHud. Vulkan de AMD/Intel en 64 y 32 bits ya forma parte del sistema. Peka Billar 3D se abre desde el menú de aplicaciones.",
         "packages": [
             "wine-staging",
             "lutris",
@@ -350,7 +364,10 @@ class Welcome(QWidget):
         actions.addStretch(1)
         self.calamares_button = QPushButton("Instalar con Calamares")
         self.calamares_button.clicked.connect(self.open_calamares)
-        actions.addWidget(self.calamares_button)
+        if is_live_session():
+            actions.addWidget(self.calamares_button)
+        else:
+            self.calamares_button.hide()
         self.install_button = QPushButton("Instalar selección")
         self.install_button.clicked.connect(self.install_selected)
         actions.addWidget(self.install_button)

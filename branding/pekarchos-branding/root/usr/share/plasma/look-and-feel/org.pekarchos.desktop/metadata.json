@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel/Splash",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Peka / Pekapro"
+            }
+        ],
+        "Description": "Pantalla de bienvenida de PekarchOS",
+        "Id": "org.pekarchos.desktop",
+        "License": "CC-BY-SA-4.0",
+        "Name": "PekarchOS",
+        "Website": "https://github.com/pekapro-lab/pekarchos"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Logout;Lock;Screen Saver;Accessibility",
+    "X-Plasma-APIVersion": "2"
+}

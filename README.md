@@ -44,11 +44,11 @@ La cuenta `root` está bloqueada. SSH no se arranca solo.
 - Vídeo: OBS Studio, Kdenlive, Shotcut, guvcview y HandBrake.
 - Gráficos: Blender, Krita y Vokoscreen.
 - Audio: Audacity, Hydrogen, Yoshimi y Elisa.
-- Juegos: Wine Staging, Lutris, PlayOnLinux, Steam (multilib), FooBillard++, DXVK, Winetricks, GameMode y MangoHud.
+- Juegos: Wine Staging, Lutris, PlayOnLinux, Steam (multilib), Peka Billar 3D, DXVK, Winetricks, GameMode y MangoHud.
 - Flatpak, Discover y Flathub (si la construcción pudo añadir el remoto).
 - NetworkManager, PipeWire, Bluetooth e impresión.
 
-DXVK, PlayOnLinux y FooBillard++ se construyen desde el AUR con el commit fijado en `branding/pins/`. No hay un helper tipo `yay`. Si uno de esos paquetes no compila, la ISO sale igual y el fallo queda en `AUR-OMITIDOS.txt`. Las licencias están en [THIRD-PARTY.md](THIRD-PARTY.md).
+DXVK y PlayOnLinux se construyen desde el AUR con el commit fijado en `branding/pins/`. Peka Billar 3D es el juego de Peka (lanzador a la copia publicada en GitHub Pages). No hay un helper tipo `yay`. Si uno de esos paquetes no compila, la ISO sale igual y el fallo queda en `AUR-OMITIDOS.txt`. Las licencias están en [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Firmware
 

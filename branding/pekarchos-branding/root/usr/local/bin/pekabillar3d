@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Abre Peka Billar 3D, la copia estática publicada del juego de Peka.
+set -euo pipefail
+url="https://pekapro-lab.github.io/Pekabillar3D/"
+if command -v xdg-open >/dev/null 2>&1; then
+	exec xdg-open "${url}"
+fi
+for bin in firefox firefox-esr chromium google-chrome-stable brave; do
+	if command -v "${bin}" >/dev/null 2>&1; then
+		exec "${bin}" "${url}"
+	fi
+done
+echo "No hay un navegador para abrir Peka Billar 3D (${url})." >&2
+exit 1

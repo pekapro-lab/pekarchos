@@ -39,7 +39,7 @@ PEKARCHOS_VERSION="${ver}" bash -c '
 paquetes=archiso/packages.x86_64
 for necesario in kinfocenter vulkan-tools wayland-utils clinfo aha plymouth \
 	linux-firmware-nvidia linux-firmware-amd linux-firmware-amdgpu firefox \
-	calamares-git ckbcomp; do
+	calamares-git ckbcomp grub efibootmgr os-prober; do
 	grep -qx "${necesario}" "${paquetes}" || fallo "Falta ${necesario} en la ISO."
 done
 if grep -qx 'google-chrome' "${paquetes}"; then
@@ -124,6 +124,7 @@ for conf in (root / "modules").glob("shellprocess_*.conf"):
         )
 PY
 python3 - <<'ENDUTF'
+import re
 from pathlib import Path
 root = Path("branding/pekarchos-branding/root")
 text_suffixes = {
@@ -156,6 +157,114 @@ if "shellprocess@nucleo" not in exec_block:
     raise SystemExit("Falta shellprocess@nucleo en la secuencia exec.")
 if exec_block.find("shellprocess@nucleo") > exec_block.find("initcpio"):
     raise SystemExit("shellprocess@nucleo tiene que ir antes de initcpio.")
+
+if "efivarfs" not in mount or "mountPoint: /sys/firmware/efi/efivars" not in mount:
+    raise SystemExit("mount.conf tiene que montar efivarfs (NVRAM de UEFI).")
+
+boot = (root / "etc/calamares/modules/bootloader.conf").read_text(encoding="utf-8")
+if not re.search(r'^installEFIFallback:\s*true\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que tener installEFIFallback: true (EFI/BOOT/BOOTX64.EFI).")
+if not re.search(r'^efiBootLoader:\s*grub\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que usar efiBootLoader: grub.")
+if not re.search(r'^efiBootloaderId:\s*PekarchOS\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que tener efiBootloaderId: PekarchOS.")
+if not re.search(r'^grubCfg:\s*/boot/grub/grub.cfg\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que apuntar grubCfg a /boot/grub/grub.cfg.")
+
+part = (root / "etc/calamares/modules/partition.conf").read_text(encoding="utf-8")
+if "mountPoint: /boot/efi" not in part:
+    raise SystemExit("partition.conf tiene que montar la EFI en /boot/efi.")
+
+if "shellprocess@arranque" not in exec_block:
+    raise SystemExit("Falta shellprocess@arranque en la secuencia exec.")
+# "bootloader" no forma parte de otro nombre de la lista exec.
+if exec_block.find("shellprocess@arranque") < exec_block.find("bootloader"):
+    raise SystemExit("shellprocess@arranque tiene que ir después de bootloader.")
+if exec_block.find("umount") != -1 and exec_block.find("shellprocess@arranque") > exec_block.find("umount"):
+    raise SystemExit("shellprocess@arranque tiene que ir antes de umount.")
+
+if "removeuser" not in exec_block:
+    raise SystemExit("Falta removeuser en la secuencia exec.")
+if exec_block.find("removeuser") < exec_block.find("- users"):
+    raise SystemExit("removeuser tiene que ir después de users.")
+
+rmu = (root / "etc/calamares/modules/removeuser.conf").read_text(encoding="utf-8")
+if not re.search(r'^username:\s*live\s*$', rmu, re.M):
+    raise SystemExit("removeuser.conf tiene que quitar el usuario live.")
+
+if "shellprocess@sinlive" not in exec_block:
+    raise SystemExit("Falta shellprocess@sinlive en la secuencia exec.")
+if exec_block.find("shellprocess@sinlive") < exec_block.find("displaymanager"):
+    raise SystemExit("shellprocess@sinlive tiene que ir después de displaymanager.")
+if exec_block.find("umount") != -1 and exec_block.find("shellprocess@sinlive") > exec_block.find("umount"):
+    raise SystemExit("shellprocess@sinlive tiene que ir antes de umount.")
+
+comun = (root / "usr/lib/pekarchos/comun.sh").read_text(encoding="utf-8")
+if "calamares-git" not in comun or "10-autologin.conf" not in comun or "state.conf" not in comun:
+    raise SystemExit("comun.sh tiene que quitar Calamares, 10-autologin.conf y el state de SDDM.")
+if "aplicar_os_release" not in comun:
+    raise SystemExit("comun.sh tiene que aplicar el os-release de PekarchOS.")
+
+osrel = (root / "usr/share/pekarchos/os-release").read_text(encoding="utf-8")
+if 'NAME="PekarchOS"' not in osrel or not re.search(r'^ID=pekarchos\s*$', osrel, re.M) or not re.search(r'^ID_LIKE=arch\s*$', osrel, re.M):
+    raise SystemExit("os-release tiene que ser NAME=PekarchOS, ID=pekarchos, ID_LIKE=arch.")
+app = (root / "usr/lib/pekarchos/aplicar-os-release.sh").read_text(encoding="utf-8")
+if "NAME=PekarchOS" in app and "NAME=\"?PekarchOS" not in app and 'NAME="?PekarchOS' not in app:
+    raise SystemExit("aplicar-os-release.sh tiene que aceptar NAME=\"PekarchOS\" (el archivo real lleva comillas).")
+
+hook = root / "usr/share/libalpm/hooks/pekarchos-os-release.hook"
+if not hook.is_file() or "aplicar-os-release.sh" not in hook.read_text(encoding="utf-8"):
+    raise SystemExit("Falta el gancho de pacman que restaura os-release.")
+
+qml = (root / "usr/share/sddm/themes/pekarchos/Main.qml").read_text(encoding="utf-8")
+if '|| "live"' in qml or "|| 'live'" in qml:
+    raise SystemExit("El tema de SDDM no puede rellenar el usuario live en el sistema instalado.")
+
+welcome = (root / "usr/local/bin/pekarchos-welcome").read_text(encoding="utf-8")
+if "def is_live_session()" not in welcome or "is_live_session()" not in welcome.split("Instalar con Calamares", 1)[-1]:
+    raise SystemExit("La bienvenida solo puede mostrar «Instalar con Calamares» en la sesión live.")
+
+wconf = (root / "etc/calamares/modules/welcome.conf").read_text(encoding="utf-8")
+check_m = re.search(r"check:\n((?:    - .*\n)+)", wconf)
+if not check_m or "internet" not in check_m.group(1):
+    raise SystemExit("welcome.conf tiene que comprobar internet (hasInternet para packages).")
+pkg = (root / "etc/calamares/modules/packages.conf").read_text(encoding="utf-8")
+pkg_active = "\n".join(l for l in pkg.splitlines() if not l.strip().startswith("#"))
+if re.search(r"^skip_if_no_internet:\s*true\s*$", pkg_active, re.M):
+    raise SystemExit("packages.conf no puede omitir la instalación si no hay hasInternet.")
+if "backend: pacman" not in pkg_active:
+    raise SystemExit("packages.conf tiene que usar backend: pacman.")
+if "packages" not in exec_block:
+    raise SystemExit("Falta packages en la secuencia exec.")
+if "netinstall@escritorios" not in settings or "netinstall@gpu" not in settings:
+    raise SystemExit("Faltan las instancias netinstall en settings.conf.")
+if "preparar_pacman_destino" not in (root / "usr/lib/pekarchos/comun.sh").read_text(encoding="utf-8"):
+    raise SystemExit("Falta preparar_pacman_destino (llavero y repo [pekarchos]).")
+if "preservefiles" not in exec_block:
+    raise SystemExit("Falta preservefiles en la secuencia exec.")
+if exec_block.find("umount") != -1 and exec_block.find("preservefiles") > exec_block.find("umount"):
+    raise SystemExit("preservefiles tiene que ir antes de umount.")
+pf = (root / "etc/calamares/modules/preservefiles.conf").read_text(encoding="utf-8")
+if "from: log" not in pf or "/var/log/installation.log" not in pf:
+    raise SystemExit("preservefiles.conf tiene que copiar el registro a /var/log/installation.log.")
+
+ksplashrc_path = root / "etc/xdg/ksplashrc"
+if not ksplashrc_path.is_file():
+    raise SystemExit("Falta /etc/xdg/ksplashrc con el tema de bienvenida de PekarchOS.")
+ksplashrc = ksplashrc_path.read_text(encoding="utf-8")
+if not re.search(r"^Theme=org\.pekarchos\.desktop\s*$", ksplashrc, re.M):
+    raise SystemExit("ksplashrc tiene que usar Theme=org.pekarchos.desktop.")
+laf = root / "usr/share/plasma/look-and-feel/org.pekarchos.desktop"
+meta = laf / "metadata.json"
+splash_qml = laf / "contents/splash/Splash.qml"
+if not meta.is_file() or not splash_qml.is_file():
+    raise SystemExit("Falta el paquete look-and-feel de la pantalla de bienvenida PekarchOS.")
+meta_txt = meta.read_text(encoding="utf-8")
+if '"Id": "org.pekarchos.desktop"' not in meta_txt or "Plasma/LookAndFeel" not in meta_txt:
+    raise SystemExit("metadata.json del ksplash no declara Id org.pekarchos.desktop.")
+qml_splash = splash_qml.read_text(encoding="utf-8")
+if "/usr/share/pekarchos/logo-full.png" not in qml_splash or "/usr/share/pekarchos/wallpaper.png" not in qml_splash:
+    raise SystemExit("Splash.qml tiene que usar el logo y el fondo de PekarchOS.")
 ENDUTF
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
@@ -163,6 +272,17 @@ test -f branding/pins/calamares-git.commit
 test -f branding/pins/ckbcomp.commit
 test -f branding/pins/shelly-bin.commit
 grep -q 'try_aur shelly-bin' scripts/build-iso.sh
+if grep -q 'foobillard++' archiso/packages.x86_64 scripts/build-iso.sh branding/pekarchos-branding/root/usr/share/pekarchos/postinstall.sh branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome; then
+	fallo "foobillard++ no debe quedar en la ISO ni en la bienvenida."
+fi
+if [[ -e branding/pins/foobillard++.commit ]]; then
+	fallo "El pin de foobillard++ ya no se usa."
+fi
+test -f branding/pekarchos-branding/root/usr/share/applications/pekabillar3d.desktop
+test -x branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
+test -f branding/pekarchos-branding/root/usr/share/icons/hicolor/scalable/apps/pekabillar3d.svg
+grep -q 'https://pekapro-lab.github.io/Pekabillar3D/' branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
+grep -q 'pekabillar3d.desktop' branding/pekarchos-branding/root/usr/lib/pekarchos/colocar-lanzadores.sh
 grep -qx 'shelly-bin' archiso/packages.x86_64
 grep -q '^User=live$' archiso/airootfs/etc/sddm.conf.d/10-autologin.conf
 grep -q '^Session=plasma$' archiso/airootfs/etc/sddm.conf.d/10-autologin.conf
@@ -193,6 +313,7 @@ scripts=(
 	scripts/build-iso.sh
 	scripts/check.sh
 	scripts/test-install-qemu.sh
+	scripts/test-netinstall-packages.sh
 	archiso/profiledef.sh
 	archiso/airootfs/root/customize_airootfs.sh
 	archiso/airootfs/usr/local/bin/pekarchos-export-branding
@@ -205,7 +326,11 @@ scripts=(
 	branding/pekarchos-branding/root/usr/lib/pekarchos/instalar-firmware.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/post-install.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/restaurar-nucleo.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/asegurar-arranque-efi.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/aplicar-os-release.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/calamares-sin-live.sh
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-calamares
+	branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install-archinstall
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome-install
@@ -229,6 +354,7 @@ fi
 python3 -m py_compile \
 	tools/generate_assets.py \
 	tools/make_logo_icons.py \
-	branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome
+	branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome \
+	scripts/test_netinstall_packages.py
 
 echo "Comprobaciones ligeras correctas (versión ${ver})."

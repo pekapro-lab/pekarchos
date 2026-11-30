@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Peka Billar 3D
+GenericName=Billar 3D
+Comment=Bola 8 en una mesa 3D, contra la IA o a dos
+Exec=/usr/local/bin/pekabillar3d
+Icon=pekabillar3d
+Terminal=false
+Categories=Game;SportsGame;
+StartupNotify=true
