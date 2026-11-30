@@ -39,7 +39,7 @@ PEKARCHOS_VERSION="${ver}" bash -c '
 paquetes=archiso/packages.x86_64
 for necesario in kinfocenter vulkan-tools wayland-utils clinfo aha plymouth \
 	linux-firmware-nvidia linux-firmware-amd linux-firmware-amdgpu firefox \
-	calamares-git ckbcomp; do
+	calamares-git ckbcomp grub efibootmgr os-prober; do
 	grep -qx "${necesario}" "${paquetes}" || fallo "Falta ${necesario} en la ISO."
 done
 if grep -qx 'google-chrome' "${paquetes}"; then
@@ -124,6 +124,7 @@ for conf in (root / "modules").glob("shellprocess_*.conf"):
         )
 PY
 python3 - <<'ENDUTF'
+import re
 from pathlib import Path
 root = Path("branding/pekarchos-branding/root")
 text_suffixes = {
@@ -156,6 +157,31 @@ if "shellprocess@nucleo" not in exec_block:
     raise SystemExit("Falta shellprocess@nucleo en la secuencia exec.")
 if exec_block.find("shellprocess@nucleo") > exec_block.find("initcpio"):
     raise SystemExit("shellprocess@nucleo tiene que ir antes de initcpio.")
+
+if "efivarfs" not in mount or "mountPoint: /sys/firmware/efi/efivars" not in mount:
+    raise SystemExit("mount.conf tiene que montar efivarfs (NVRAM de UEFI).")
+
+boot = (root / "etc/calamares/modules/bootloader.conf").read_text(encoding="utf-8")
+if not re.search(r'^installEFIFallback:\s*true\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que tener installEFIFallback: true (EFI/BOOT/BOOTX64.EFI).")
+if not re.search(r'^efiBootLoader:\s*grub\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que usar efiBootLoader: grub.")
+if not re.search(r'^efiBootloaderId:\s*PekarchOS\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que tener efiBootloaderId: PekarchOS.")
+if not re.search(r'^grubCfg:\s*/boot/grub/grub.cfg\s*$', boot, re.M):
+    raise SystemExit("bootloader.conf tiene que apuntar grubCfg a /boot/grub/grub.cfg.")
+
+part = (root / "etc/calamares/modules/partition.conf").read_text(encoding="utf-8")
+if "mountPoint: /boot/efi" not in part:
+    raise SystemExit("partition.conf tiene que montar la EFI en /boot/efi.")
+
+if "shellprocess@arranque" not in exec_block:
+    raise SystemExit("Falta shellprocess@arranque en la secuencia exec.")
+# "bootloader" no forma parte de otro nombre de la lista exec.
+if exec_block.find("shellprocess@arranque") < exec_block.find("bootloader"):
+    raise SystemExit("shellprocess@arranque tiene que ir después de bootloader.")
+if exec_block.find("umount") != -1 and exec_block.find("shellprocess@arranque") > exec_block.find("umount"):
+    raise SystemExit("shellprocess@arranque tiene que ir antes de umount.")
 ENDUTF
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
@@ -205,6 +231,7 @@ scripts=(
 	branding/pekarchos-branding/root/usr/lib/pekarchos/instalar-firmware.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/post-install.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/restaurar-nucleo.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/asegurar-arranque-efi.sh
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-calamares
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install-archinstall

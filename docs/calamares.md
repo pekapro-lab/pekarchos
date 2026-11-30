@@ -41,9 +41,10 @@ Orden real de los pasos de instalación (dentro del chroot cuando corresponde):
 | 18    | services-systemd        | Activa servicios |
 | 19    | packages                | Instala paquetes seleccionados en netinstall |
 | 20    | grubcfg                 | Genera configuración de GRUB |
-| 21    | bootloader              | Instala el cargador de arranque |
-| 22    | **shellprocess@cierre** | Ejecuta scripts de cierre |
-| 23    | umount                  | Desmonta las particiones |
+| 21    | bootloader              | Instala el cargador de arranque (GRUB, con copia EFI de reserva) |
+| 22    | **shellprocess@arranque** | En UEFI: NVRAM + `EFI/BOOT/BOOTX64.EFI` (`grub-install --removable`) |
+| 23    | **shellprocess@cierre** | Ejecuta scripts de cierre |
+| 24    | umount                  | Desmonta las particiones |
 
 ### 3. Fase final (show)
 
@@ -69,6 +70,14 @@ Ejecuta `restaurar-nucleo.sh` en el sistema en vivo (`dontChroot: true`), no den
 Ejecuta:
 - `poner-avatar.sh` — Avatar por defecto del usuario
 - `colocar-lanzadores.sh` — Crea carpetas XDG en español y copia lanzadores al escritorio
+
+### shellprocess@arranque
+Ejecuta `asegurar-arranque-efi.sh` dentro del chroot, después de `bootloader` y antes de desmontar:
+- En BIOS no hace nada
+- En UEFI instala GRUB en la NVRAM (`--bootloader-id=PekarchOS`) y la copia de reserva `EFI/BOOT/BOOTX64.EFI` (`grub-install --removable`), igual que el instalador de terminal
+- `installEFIFallback` de Calamares solo copia el `.efi`; este paso escribe también el `grub.cfg` auxiliar que necesita el firmware
+- Comprueba que existen `vmlinuz-linux`, `initramfs-linux.img`, `BOOTX64.EFI` y un menú de GRUB con núcleo
+- En placas MSI (y en otras) el firmware a menudo no muestra la entrada de la NVRAM y solo arranca la copia de reserva
 
 ### shellprocess@cierre
 Ejecuta:
