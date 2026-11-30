@@ -208,6 +208,9 @@ if "aplicar_os_release" not in comun:
 osrel = (root / "usr/share/pekarchos/os-release").read_text(encoding="utf-8")
 if 'NAME="PekarchOS"' not in osrel or not re.search(r'^ID=pekarchos\s*$', osrel, re.M) or not re.search(r'^ID_LIKE=arch\s*$', osrel, re.M):
     raise SystemExit("os-release tiene que ser NAME=PekarchOS, ID=pekarchos, ID_LIKE=arch.")
+app = (root / "usr/lib/pekarchos/aplicar-os-release.sh").read_text(encoding="utf-8")
+if "NAME=PekarchOS" in app and "NAME=\"?PekarchOS" not in app and 'NAME="?PekarchOS' not in app:
+    raise SystemExit("aplicar-os-release.sh tiene que aceptar NAME=\"PekarchOS\" (el archivo real lleva comillas).")
 
 hook = root / "usr/share/libalpm/hooks/pekarchos-os-release.hook"
 if not hook.is_file() or "aplicar-os-release.sh" not in hook.read_text(encoding="utf-8"):

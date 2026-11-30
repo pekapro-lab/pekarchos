@@ -6,7 +6,7 @@ if [[ ! -f "${src}" ]]; then
 	echo "aplicar-os-release.sh: no está ${src}." >&2
 	exit 1
 fi
-if ! grep -q '^NAME=PekarchOS' "${src}" || ! grep -q '^ID=pekarchos' "${src}" || ! grep -q '^ID_LIKE=arch' "${src}"; then
+if ! grep -qE '^NAME="?PekarchOS"?' "${src}" || ! grep -qE '^ID="?pekarchos"?' "${src}" || ! grep -qE '^ID_LIKE="?arch"?' "${src}"; then
 	echo "aplicar-os-release.sh: ${src} no es el de PekarchOS." >&2
 	exit 1
 fi
