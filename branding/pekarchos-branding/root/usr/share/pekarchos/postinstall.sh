@@ -40,7 +40,6 @@ pacman -Sy --noconfirm
 packages=(
 	pekarchos-branding
 	dxvk-bin
-	foobillard++
 	playonlinux
 	steam
 	lib32-mesa

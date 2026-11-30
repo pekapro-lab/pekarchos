@@ -44,11 +44,11 @@ Chrome no se redistribuye. Los términos del binario no permiten meterlo en la I
 - Licencia: GPL
 - No está en los repos oficiales. Depende de `wine`, que cubre `wine-staging` (lo proporciona y entra en conflicto con el paquete `wine`).
 
-## FooBillard++
+## Peka Billar 3D
 
-- Paquete AUR [foobillard++](https://aur.archlinux.org/packages/foobillard++), commit en `branding/pins/foobillard++.commit`
-- Licencia: GPL-2.0
-- El código de 3.42beta no declara `abs` sobre un `float` y GCC actual lo rechaza. La construcción añade `#include <math.h>` y cambia esa llamada a `fabsf`. El Makefile llama a `freetype-config`, que freetype2 ya no instala; en el contenedor de construcción se sustituye por `pkg-config freetype2`.
+- Juego de Peka: [Pekabillar3D](https://github.com/pekapro-lab/Pekabillar3D)
+- En la ISO va un lanzador (`pekabillar3d.desktop`) que abre la copia estática publicada en [GitHub Pages](https://pekapro-lab.github.io/Pekabillar3D/).
+- Hace falta red. No se empaqueta el código ni se construye en la ISO.
 
 ## Calamares
 

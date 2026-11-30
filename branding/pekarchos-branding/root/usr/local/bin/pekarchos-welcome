@@ -78,7 +78,7 @@ PACKS = [
     {
         "id": "games",
         "title": "Juegos",
-        "blurb": "Wine Staging, Lutris, PlayOnLinux, Steam, DXVK, Winetricks, GameMode y MangoHud. Vulkan de AMD/Intel en 64 y 32 bits ya forma parte del sistema. FooBillard++ solo está si compiló.",
+        "blurb": "Wine Staging, Lutris, PlayOnLinux, Steam, DXVK, Winetricks, GameMode y MangoHud. Vulkan de AMD/Intel en 64 y 32 bits ya forma parte del sistema. Peka Billar 3D se abre desde el menú de aplicaciones.",
         "packages": [
             "wine-staging",
             "lutris",

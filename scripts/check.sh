@@ -269,6 +269,17 @@ test -f branding/pins/calamares-git.commit
 test -f branding/pins/ckbcomp.commit
 test -f branding/pins/shelly-bin.commit
 grep -q 'try_aur shelly-bin' scripts/build-iso.sh
+if grep -q 'foobillard++' archiso/packages.x86_64 scripts/build-iso.sh branding/pekarchos-branding/root/usr/share/pekarchos/postinstall.sh branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome; then
+	fallo "foobillard++ no debe quedar en la ISO ni en la bienvenida."
+fi
+if [[ -e branding/pins/foobillard++.commit ]]; then
+	fallo "El pin de foobillard++ ya no se usa."
+fi
+test -f branding/pekarchos-branding/root/usr/share/applications/pekabillar3d.desktop
+test -x branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
+test -f branding/pekarchos-branding/root/usr/share/icons/hicolor/scalable/apps/pekabillar3d.svg
+grep -q 'https://pekapro-lab.github.io/Pekabillar3D/' branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
+grep -q 'pekabillar3d.desktop' branding/pekarchos-branding/root/usr/lib/pekarchos/colocar-lanzadores.sh
 grep -qx 'shelly-bin' archiso/packages.x86_64
 grep -q '^User=live$' archiso/airootfs/etc/sddm.conf.d/10-autologin.conf
 grep -q '^Session=plasma$' archiso/airootfs/etc/sddm.conf.d/10-autologin.conf
@@ -316,6 +327,7 @@ scripts=(
 	branding/pekarchos-branding/root/usr/lib/pekarchos/aplicar-os-release.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/calamares-sin-live.sh
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-calamares
+	branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install-archinstall
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome-install

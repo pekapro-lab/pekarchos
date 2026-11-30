@@ -124,18 +124,6 @@ elif "-DWITH_PYTHON=ON" not in text:
 path.write_text(text)
 PY
 	fi
-	if [[ "${name}" == "foobillard++" ]]; then
-		python3 - "${tmp}/PKGBUILD" <<'PY'
-import pathlib, sys
-path = pathlib.Path(sys.argv[1])
-text = path.read_text()
-needle = "  sed -e 's|inline float|float|g' -i src/vmath.*\n"
-insert = needle + "  sed -i 's/#include \"vmath.h\"/#include \"vmath.h\"\\n#include <math.h>/' src/vmath.c\n  sed -i 's/abs(y)/fabsf(y)/' src/vmath.c\n"
-if needle not in text:
-    raise SystemExit("no se encontró prepare() de foobillard++")
-path.write_text(text.replace(needle, insert, 1))
-PY
-	fi
 	chown -R builder:builder "${tmp}"
 	if ! sudo -u builder bash -c "cd '${tmp}' && makepkg -s --noconfirm"; then
 		echo "AVISO: ${name} no se ha podido construir. Se omite." >&2
@@ -163,7 +151,6 @@ aur_build_required calamares-git "$(tr -d '[:space:]' < "${ROOT}/branding/pins/c
 aur_build_required ckbcomp "$(tr -d '[:space:]' < "${ROOT}/branding/pins/ckbcomp.commit")"
 try_aur dxvk-bin "$(tr -d '[:space:]' < "${ROOT}/branding/pins/dxvk-bin.commit")"
 try_aur playonlinux "$(tr -d '[:space:]' < "${ROOT}/branding/pins/playonlinux.commit")"
-try_aur "foobillard++" "$(tr -d '[:space:]' < "${ROOT}/branding/pins/foobillard++.commit")"
 try_aur shelly-bin "$(tr -d '[:space:]' < "${ROOT}/branding/pins/shelly-bin.commit")"
 if [[ ${#AUR_DROPPED[@]} -gt 0 ]]; then
 	echo "Omitidos del AUR: ${AUR_DROPPED[*]}"
