@@ -79,7 +79,7 @@ quitar_paquetes_live() {
 	local virt="" paquete
 	local -a quitar=()
 	virt=$(systemd-detect-virt 2>/dev/null || true)
-	for paquete in mkinitcpio-archiso edk2-shell memtest86+ memtest86+-efi syslinux; do
+	for paquete in mkinitcpio-archiso edk2-shell memtest86+ memtest86+-efi syslinux calamares-git calamares; do
 		if pacman -Q "${paquete}" >/dev/null 2>&1; then
 			quitar+=("${paquete}")
 		fi
@@ -124,10 +124,11 @@ quitar_cuenta_live() {
 	if id live >/dev/null 2>&1; then
 		userdel -r live 2>/dev/null || userdel live 2>/dev/null || true
 	fi
-	rm -rf /home/live
+	rm -rf /home/live /var/lib/AccountsService/users/live
 	if id live >/dev/null 2>&1; then
 		fallo "el usuario live sigue en el sistema. No se puede terminar así: SDDM volvería a intentar esa cuenta."
 	fi
+	rm -f /etc/sddm.conf.d/10-autologin.conf
 	shopt -s nullglob
 	for f in /etc/sddm.conf /etc/sddm.conf.d/*; do
 		[[ -f "${f}" ]] || continue
@@ -137,11 +138,17 @@ quitar_cuenta_live() {
 		fi
 	done
 	shopt -u nullglob
+	rm -f /var/lib/sddm/state.conf /var/lib/sddm/.state.conf
 	rm -rf /etc/systemd/system/getty@tty1.service.d
 	rm -f /etc/sudoers.d/live /etc/sudoers.d/g_wheel
 	if [[ -f /etc/sudoers ]]; then
 		sed -i '/^live[[:space:]]/d' /etc/sudoers
 	fi
+}
+
+aplicar_os_release() {
+	echo "==> os-release de PekarchOS"
+	/usr/lib/pekarchos/aplicar-os-release.sh
 }
 
 limpiar_archivos_live() {
@@ -179,7 +186,8 @@ PRESET
 		/usr/local/bin/choose-mirror /usr/local/bin/Installation_guide /usr/local/bin/livecd-sound \
 		/usr/local/bin/pekarchos-export-branding \
 		/usr/share/applications/pekarchos-install.desktop \
-		/usr/share/applications/pekarchos-calamares.desktop
+		/usr/share/applications/pekarchos-calamares.desktop \
+		/usr/local/bin/pekarchos-calamares
 	rm -rf /usr/share/pekarchos/repo /etc/pacman.d/gnupg
 	printf 'PekarchOS — basado en Arch Linux. Hecho por Pekapro.\n' >/etc/motd
 	printf 'PekarchOS \\r (\\l)\n\n' >/etc/issue

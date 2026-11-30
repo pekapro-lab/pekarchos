@@ -34,17 +34,19 @@ Orden real de los pasos de instalación (dentro del chroot cuando corresponde):
 | 11    | initcpiocfg             | Configura mkinitcpio |
 | 12    | initcpio                | Genera la imagen initramfs |
 | 13    | users                   | Crea el usuario y grupos |
-| 14    | **shellprocess@cuenta** | Ejecuta `poner-avatar.sh` + `colocar-lanzadores.sh` |
-| 15    | displaymanager          | Configura SDDM |
-| 16    | networkcfg              | Configura red |
-| 17    | hwclock                 | Configura reloj de hardware |
-| 18    | services-systemd        | Activa servicios |
-| 19    | packages                | Instala paquetes seleccionados en netinstall |
-| 20    | grubcfg                 | Genera configuración de GRUB |
-| 21    | bootloader              | Instala el cargador de arranque (GRUB, con copia EFI de reserva) |
-| 22    | **shellprocess@arranque** | En UEFI: NVRAM + `EFI/BOOT/BOOTX64.EFI` (`grub-install --removable`) |
-| 23    | **shellprocess@cierre** | Ejecuta scripts de cierre |
-| 24    | umount                  | Desmonta las particiones |
+| 14    | removeuser              | Quita la cuenta `live` del destino |
+| 15    | **shellprocess@cuenta** | Ejecuta `poner-avatar.sh` + `colocar-lanzadores.sh` |
+| 16    | displaymanager          | Configura SDDM |
+| 17    | **shellprocess@sinlive** | Vuelve a quitar restos del live, escribe os-release y retira Calamares |
+| 18    | networkcfg              | Configura red |
+| 19    | hwclock                 | Configura reloj de hardware |
+| 20    | services-systemd        | Activa servicios |
+| 21    | packages                | Instala paquetes seleccionados en netinstall |
+| 22    | grubcfg                 | Genera configuración de GRUB |
+| 23    | bootloader              | Instala el cargador de arranque (GRUB, con copia EFI de reserva) |
+| 24    | **shellprocess@arranque** | En UEFI: NVRAM + `EFI/BOOT/BOOTX64.EFI` (`grub-install --removable`) |
+| 25    | **shellprocess@cierre** | Ejecuta scripts de cierre |
+| 26    | umount                  | Desmonta las particiones |
 
 ### 3. Fase final (show)
 
@@ -54,9 +56,10 @@ Orden real de los pasos de instalación (dentro del chroot cuando corresponde):
 
 ### shellprocess@limpiar
 Ejecuta `calamares-limpiar.sh`:
-- Quita la cuenta `live`
-- Limpia archivos que solo sirven en el live
-- Elimina paquetes exclusivos del live
+- Quita la cuenta `live`, el autologin y el estado de SDDM
+- Limpia archivos que solo sirven en el live (`archiso.conf`, unidades, lanzadores)
+- Elimina paquetes exclusivos del live, incluido `calamares-git`
+- Escribe `/etc/os-release` de PekarchOS (antes de generar GRUB)
 - Engancha Plymouth
 - Inicializa las claves de pacman
 
@@ -66,10 +69,20 @@ Ejecuta `restaurar-nucleo.sh` en el sistema en vivo (`dontChroot: true`), no den
 - Copia el microcódigo Intel/AMD si falta
 - archiso no deja el núcleo en el squashfs de `/boot`; el instalador de terminal ya hacía esta copia
 
+### removeuser
+Quita el usuario `live` del sistema copiado. El módulo no falla si ya lo quitó `shellprocess@limpiar`.
+
 ### shellprocess@cuenta
 Ejecuta:
 - `poner-avatar.sh` — Avatar por defecto del usuario
 - `colocar-lanzadores.sh` — Crea carpetas XDG en español y copia lanzadores al escritorio
+
+### shellprocess@sinlive
+Ejecuta `calamares-sin-live.sh` después de `displaymanager`, para que no queden restos del live en el destino:
+- Vuelve a quitar la cuenta `live`, el autologin, el sudoers y el estado de SDDM (`state.conf`)
+- Escribe `/etc/os-release` de PekarchOS (`NAME=PekarchOS`, `ID=pekarchos`, `ID_LIKE=arch`)
+- Quita `calamares-git` y el lanzador «Instalar PekarchOS (gráfico)»
+- Si algo de eso sigue, la instalación falla
 
 ### shellprocess@arranque
 Ejecuta `asegurar-arranque-efi.sh` dentro del chroot, después de `bootloader` y antes de desmontar:

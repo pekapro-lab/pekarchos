@@ -6,6 +6,7 @@ source /usr/lib/pekarchos/comun.sh
 quitar_cuenta_live
 limpiar_archivos_live
 quitar_paquetes_live
+aplicar_os_release
 enganchar_plymouth
 echo "==> Llavero de pacman"
 pacman-key --init || true

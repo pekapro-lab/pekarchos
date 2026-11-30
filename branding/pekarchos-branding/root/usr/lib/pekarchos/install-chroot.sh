@@ -80,6 +80,7 @@ locale-gen
 systemd-machine-id-setup >/dev/null 2>&1 || true
 
 quitar_cuenta_live
+aplicar_os_release
 
 echo "==> Creando ${USUARIO}"
 if ! getent group wheel >/dev/null; then

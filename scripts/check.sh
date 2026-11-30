@@ -182,6 +182,44 @@ if exec_block.find("shellprocess@arranque") < exec_block.find("bootloader"):
     raise SystemExit("shellprocess@arranque tiene que ir después de bootloader.")
 if exec_block.find("umount") != -1 and exec_block.find("shellprocess@arranque") > exec_block.find("umount"):
     raise SystemExit("shellprocess@arranque tiene que ir antes de umount.")
+
+if "removeuser" not in exec_block:
+    raise SystemExit("Falta removeuser en la secuencia exec.")
+if exec_block.find("removeuser") < exec_block.find("- users"):
+    raise SystemExit("removeuser tiene que ir después de users.")
+
+rmu = (root / "etc/calamares/modules/removeuser.conf").read_text(encoding="utf-8")
+if not re.search(r'^username:\s*live\s*$', rmu, re.M):
+    raise SystemExit("removeuser.conf tiene que quitar el usuario live.")
+
+if "shellprocess@sinlive" not in exec_block:
+    raise SystemExit("Falta shellprocess@sinlive en la secuencia exec.")
+if exec_block.find("shellprocess@sinlive") < exec_block.find("displaymanager"):
+    raise SystemExit("shellprocess@sinlive tiene que ir después de displaymanager.")
+if exec_block.find("umount") != -1 and exec_block.find("shellprocess@sinlive") > exec_block.find("umount"):
+    raise SystemExit("shellprocess@sinlive tiene que ir antes de umount.")
+
+comun = (root / "usr/lib/pekarchos/comun.sh").read_text(encoding="utf-8")
+if "calamares-git" not in comun or "10-autologin.conf" not in comun or "state.conf" not in comun:
+    raise SystemExit("comun.sh tiene que quitar Calamares, 10-autologin.conf y el state de SDDM.")
+if "aplicar_os_release" not in comun:
+    raise SystemExit("comun.sh tiene que aplicar el os-release de PekarchOS.")
+
+osrel = (root / "usr/share/pekarchos/os-release").read_text(encoding="utf-8")
+if 'NAME="PekarchOS"' not in osrel or not re.search(r'^ID=pekarchos\s*$', osrel, re.M) or not re.search(r'^ID_LIKE=arch\s*$', osrel, re.M):
+    raise SystemExit("os-release tiene que ser NAME=PekarchOS, ID=pekarchos, ID_LIKE=arch.")
+
+hook = root / "usr/share/libalpm/hooks/pekarchos-os-release.hook"
+if not hook.is_file() or "aplicar-os-release.sh" not in hook.read_text(encoding="utf-8"):
+    raise SystemExit("Falta el gancho de pacman que restaura os-release.")
+
+qml = (root / "usr/share/sddm/themes/pekarchos/Main.qml").read_text(encoding="utf-8")
+if '|| "live"' in qml or "|| 'live'" in qml:
+    raise SystemExit("El tema de SDDM no puede rellenar el usuario live en el sistema instalado.")
+
+welcome = (root / "usr/local/bin/pekarchos-welcome").read_text(encoding="utf-8")
+if "def is_live_session()" not in welcome or "is_live_session()" not in welcome.split("Instalar con Calamares", 1)[-1]:
+    raise SystemExit("La bienvenida solo puede mostrar «Instalar con Calamares» en la sesión live.")
 ENDUTF
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
@@ -232,6 +270,8 @@ scripts=(
 	branding/pekarchos-branding/root/usr/lib/pekarchos/post-install.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/restaurar-nucleo.sh
 	branding/pekarchos-branding/root/usr/lib/pekarchos/asegurar-arranque-efi.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/aplicar-os-release.sh
+	branding/pekarchos-branding/root/usr/lib/pekarchos/calamares-sin-live.sh
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-calamares
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install
 	branding/pekarchos-branding/root/usr/local/bin/pekarchos-install-archinstall
