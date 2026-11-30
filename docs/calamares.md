@@ -41,12 +41,13 @@ Orden real de los pasos de instalación (dentro del chroot cuando corresponde):
 | 18    | networkcfg              | Configura red |
 | 19    | hwclock                 | Configura reloj de hardware |
 | 20    | services-systemd        | Activa servicios |
-| 21    | packages                | Instala paquetes seleccionados en netinstall |
+| 21    | packages                | Instala los escritorios y el controlador elegidos en netinstall (no se omite aunque falte hasInternet) |
 | 22    | grubcfg                 | Genera configuración de GRUB |
 | 23    | bootloader              | Instala el cargador de arranque (GRUB, con copia EFI de reserva) |
 | 24    | **shellprocess@arranque** | En UEFI: NVRAM + `EFI/BOOT/BOOTX64.EFI` (`grub-install --removable`) |
 | 25    | **shellprocess@cierre** | Ejecuta scripts de cierre |
-| 26    | umount                  | Desmonta las particiones |
+| 26    | preservefiles           | Copia el registro de Calamares a `/var/log/installation.log` |
+| 27    | umount                  | Desmonta las particiones |
 
 ### 3. Fase final (show)
 
@@ -100,5 +101,7 @@ Ejecuta:
 
 ## Notas
 
-- Los módulos `netinstall` permiten seleccionar escritorios extra y drivers gráficos durante la instalación.
+- Los módulos `netinstall` permiten seleccionar escritorios extra y drivers gráficos durante la instalación. Welcome comprueba internet (sin exigirlo) para rellenar `hasInternet`. `packages` tiene `skip_if_no_internet: false`, porque si no y `hasInternet` no está, Calamares omite los paquetes elegidos y la instalación termina bien.
+- Antes de `packages`, `preparar_pacman_destino` inicia el llavero y quita el repositorio `[pekarchos]` de la ISO.
+- `preservefiles` copia el registro de la sesión a `/var/log/installation.log` en el destino, antes de `umount`.
 - La mayoría de los scripts viven en `/usr/lib/pekarchos/`.

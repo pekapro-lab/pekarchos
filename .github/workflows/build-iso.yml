@@ -35,6 +35,9 @@ jobs:
       - name: Obtener el código
         uses: actions/checkout@v4
 
+      - name: Probar que netinstall instala el grupo i3
+        run: PEKARCHOS_NETINSTALL_REQUIRE_PACMAN=1 bash scripts/test-netinstall-packages.sh
+
       - name: Probar GRUB y el usuario en QEMU
         run: bash scripts/test-install-qemu.sh
 

@@ -220,6 +220,30 @@ if '|| "live"' in qml or "|| 'live'" in qml:
 welcome = (root / "usr/local/bin/pekarchos-welcome").read_text(encoding="utf-8")
 if "def is_live_session()" not in welcome or "is_live_session()" not in welcome.split("Instalar con Calamares", 1)[-1]:
     raise SystemExit("La bienvenida solo puede mostrar «Instalar con Calamares» en la sesión live.")
+
+wconf = (root / "etc/calamares/modules/welcome.conf").read_text(encoding="utf-8")
+check_m = re.search(r"check:\n((?:    - .*\n)+)", wconf)
+if not check_m or "internet" not in check_m.group(1):
+    raise SystemExit("welcome.conf tiene que comprobar internet (hasInternet para packages).")
+pkg = (root / "etc/calamares/modules/packages.conf").read_text(encoding="utf-8")
+pkg_active = "\n".join(l for l in pkg.splitlines() if not l.strip().startswith("#"))
+if re.search(r"^skip_if_no_internet:\s*true\s*$", pkg_active, re.M):
+    raise SystemExit("packages.conf no puede omitir la instalación si no hay hasInternet.")
+if "backend: pacman" not in pkg_active:
+    raise SystemExit("packages.conf tiene que usar backend: pacman.")
+if "packages" not in exec_block:
+    raise SystemExit("Falta packages en la secuencia exec.")
+if "netinstall@escritorios" not in settings or "netinstall@gpu" not in settings:
+    raise SystemExit("Faltan las instancias netinstall en settings.conf.")
+if "preparar_pacman_destino" not in (root / "usr/lib/pekarchos/comun.sh").read_text(encoding="utf-8"):
+    raise SystemExit("Falta preparar_pacman_destino (llavero y repo [pekarchos]).")
+if "preservefiles" not in exec_block:
+    raise SystemExit("Falta preservefiles en la secuencia exec.")
+if exec_block.find("umount") != -1 and exec_block.find("preservefiles") > exec_block.find("umount"):
+    raise SystemExit("preservefiles tiene que ir antes de umount.")
+pf = (root / "etc/calamares/modules/preservefiles.conf").read_text(encoding="utf-8")
+if "from: log" not in pf or "/var/log/installation.log" not in pf:
+    raise SystemExit("preservefiles.conf tiene que copiar el registro a /var/log/installation.log.")
 ENDUTF
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
@@ -257,6 +281,7 @@ scripts=(
 	scripts/build-iso.sh
 	scripts/check.sh
 	scripts/test-install-qemu.sh
+	scripts/test-netinstall-packages.sh
 	archiso/profiledef.sh
 	archiso/airootfs/root/customize_airootfs.sh
 	archiso/airootfs/usr/local/bin/pekarchos-export-branding
@@ -296,6 +321,7 @@ fi
 python3 -m py_compile \
 	tools/generate_assets.py \
 	tools/make_logo_icons.py \
-	branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome
+	branding/pekarchos-branding/root/usr/local/bin/pekarchos-welcome \
+	scripts/test_netinstall_packages.py
 
 echo "Comprobaciones ligeras correctas (versión ${ver})."

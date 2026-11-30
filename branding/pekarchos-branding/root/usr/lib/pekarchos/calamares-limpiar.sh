@@ -8,6 +8,4 @@ limpiar_archivos_live
 quitar_paquetes_live
 aplicar_os_release
 enganchar_plymouth
-echo "==> Llavero de pacman"
-pacman-key --init || true
-pacman-key --populate archlinux || true
+preparar_pacman_destino

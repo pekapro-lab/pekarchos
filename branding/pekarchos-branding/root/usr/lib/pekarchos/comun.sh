@@ -151,6 +151,31 @@ aplicar_os_release() {
 	/usr/lib/pekarchos/aplicar-os-release.sh
 }
 
+preparar_pacman_destino() {
+	echo "==> pacman del sistema instalado"
+	if [[ -f /etc/pacman.conf ]] && grep -q '^\[pekarchos\]' /etc/pacman.conf; then
+		awk '
+			BEGIN { skip=0 }
+			/^\[pekarchos\]/ { skip=1; next }
+			skip && /^\[/ { skip=0 }
+			skip { next }
+			{ print }
+		' /etc/pacman.conf >/etc/pacman.conf.pekarchos-tmp
+		mv /etc/pacman.conf.pekarchos-tmp /etc/pacman.conf
+		echo "Quitado el repositorio [pekarchos] de la ISO (ya no está el directorio)."
+	fi
+	if [[ ! -s /etc/pacman.d/mirrorlist ]]; then
+		echo "AVISO: no hay /etc/pacman.d/mirrorlist. pacman no podrá bajar paquetes."
+	fi
+	if ! pacman-key --init; then
+		echo "AVISO: pacman-key --init ha fallado. Los paquetes extra pueden no instalarse."
+		return 0
+	fi
+	if ! pacman-key --populate archlinux; then
+		echo "AVISO: pacman-key --populate archlinux ha fallado."
+	fi
+}
+
 limpiar_archivos_live() {
 	echo "==> Quitando archivos que solo sirven en el live"
 	rm -f /etc/mkinitcpio.conf.d/archiso.conf
