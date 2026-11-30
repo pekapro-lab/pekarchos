@@ -24,6 +24,7 @@ Derivados del mismo logotipo, con la misma licencia:
 - `logo-full.png` y `logo.svg`
 - splash de Syslinux
 - tema de Plymouth
+- pantalla de bienvenida de Plasma (ksplash)
 - tema de GRUB (fondo y piezas del menú)
 - avatar por defecto (`.face.icon`)
 

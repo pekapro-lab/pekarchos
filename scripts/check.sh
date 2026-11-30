@@ -244,6 +244,24 @@ if exec_block.find("umount") != -1 and exec_block.find("preservefiles") > exec_b
 pf = (root / "etc/calamares/modules/preservefiles.conf").read_text(encoding="utf-8")
 if "from: log" not in pf or "/var/log/installation.log" not in pf:
     raise SystemExit("preservefiles.conf tiene que copiar el registro a /var/log/installation.log.")
+
+ksplashrc_path = root / "etc/xdg/ksplashrc"
+if not ksplashrc_path.is_file():
+    raise SystemExit("Falta /etc/xdg/ksplashrc con el tema de bienvenida de PekarchOS.")
+ksplashrc = ksplashrc_path.read_text(encoding="utf-8")
+if not re.search(r"^Theme=org\.pekarchos\.desktop\s*$", ksplashrc, re.M):
+    raise SystemExit("ksplashrc tiene que usar Theme=org.pekarchos.desktop.")
+laf = root / "usr/share/plasma/look-and-feel/org.pekarchos.desktop"
+meta = laf / "metadata.json"
+splash_qml = laf / "contents/splash/Splash.qml"
+if not meta.is_file() or not splash_qml.is_file():
+    raise SystemExit("Falta el paquete look-and-feel de la pantalla de bienvenida PekarchOS.")
+meta_txt = meta.read_text(encoding="utf-8")
+if '"Id": "org.pekarchos.desktop"' not in meta_txt or "Plasma/LookAndFeel" not in meta_txt:
+    raise SystemExit("metadata.json del ksplash no declara Id org.pekarchos.desktop.")
+qml_splash = splash_qml.read_text(encoding="utf-8")
+if "/usr/share/pekarchos/logo-full.png" not in qml_splash or "/usr/share/pekarchos/wallpaper.png" not in qml_splash:
+    raise SystemExit("Splash.qml tiene que usar el logo y el fondo de PekarchOS.")
 ENDUTF
 grep -q 'aur_build_required calamares-git' scripts/build-iso.sh
 grep -q 'd62849a39a97dbcd4bd9389ebc38e9643a81fa86' scripts/build-iso.sh
