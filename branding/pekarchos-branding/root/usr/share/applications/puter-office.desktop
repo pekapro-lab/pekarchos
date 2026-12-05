@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Puter Office
+Name[es]=Puter Office
+GenericName=Cloud office suite
+GenericName[es]=Ofimática en la nube
+Comment=Docs, spreadsheets and presentations for free in the browser
+Comment[es]=Docs, hojas de cálculo y presentaciones gratis en el navegador
+Exec=xdg-open https://office.puter.com/es/
+Icon=applications-office
+Categories=Office;Network;
+Terminal=false

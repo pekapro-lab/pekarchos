@@ -279,6 +279,14 @@ if [[ -e branding/pins/foobillard++.commit ]]; then
 	fallo "El pin de foobillard++ ya no se usa."
 fi
 test -f branding/pekarchos-branding/root/usr/share/applications/pekabillar3d.desktop
+test -f branding/pekarchos-branding/root/usr/share/applications/puter-office.desktop
+grep -q 'xdg-open https://office.puter.com/es/' branding/pekarchos-branding/root/usr/share/applications/puter-office.desktop
+if grep -q 'puter-office.desktop' branding/pekarchos-branding/root/usr/local/bin/pekarchos-install branding/pekarchos-branding/root/usr/lib/pekarchos/calamares-sin-live.sh; then
+	fallo "el instalador no debe borrar el atajo de Puter Office."
+fi
+if command -v desktop-file-validate >/dev/null; then
+	desktop-file-validate branding/pekarchos-branding/root/usr/share/applications/puter-office.desktop
+fi
 test -x branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
 test -f branding/pekarchos-branding/root/usr/share/icons/hicolor/scalable/apps/pekabillar3d.svg
 grep -q 'https://pekapro-lab.github.io/Pekabillar3D/' branding/pekarchos-branding/root/usr/local/bin/pekabillar3d
